@@ -1009,9 +1009,9 @@ pathspec==1.1.1 \
     # via
     #   black
     #   mypy
-pbs-installer[download,install]==2026.12.11 \
-    --hash=sha256:71d56870efda5dde596e7d6b4da62bba76cc3a13d00fb667417da23b7e55e8cd \
-    --hash=sha256:8c1edbac2a6d7d0b5bf525bc2b22c59d4ea5c16f1876f3adff96d1e712eaf8f1
+pbs-installer[download,install]==2026.12.15 \
+    --hash=sha256:80403e0ee9d76c52fe5fba254e97a3e222a11e5f5a10042d3316f3cc78e29e53 \
+    --hash=sha256:d8a5a938bb4c91e9cd3bd1e46f4a1a336e4100976c0ef511676e5f212b63747c
     # via poetry
 pkginfo==2.0 \
     --hash=sha256:98c7aaa804dfe017b0de65d4b41a2f4649a656f43d3c21525b13e8075716fa1b \
@@ -1439,9 +1439,9 @@ typing-inspection==0.4.5 \
     # via
     #   pydantic
     #   pydantic-settings
-urllib3==2.8.0 \
-    --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3 \
-    --hash=sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63
+urllib3==2.8.1 \
+    --hash=sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435 \
+    --hash=sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95
     # via
     #   dulwich
     #   requests
