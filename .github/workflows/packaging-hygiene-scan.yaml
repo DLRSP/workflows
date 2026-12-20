@@ -2,9 +2,10 @@
 name: Packaging Hygiene Scan
 
 # Fleet packaging / deprecation warning tracker. Iterates curated modules in
-# .github/fleet-modules.yaml, reads recent CI job logs, and opens or updates
-# one idempotent tracking issue per (repo, warning class). Issue writes use an
-# org-scoped dlrsp-actions App token; GITHUB_TOKEN stays read-only.
+# .github/fleet-modules.yaml, reads the newest default-branch CI/CD run, and
+# opens, updates, or closes one tracking issue per (repo, warning class).
+# Issue writes use an org-scoped dlrsp-actions App token; GITHUB_TOKEN stays
+# read-only.
 #
 # Runs on DLRSP/workflows (cron + dispatch). Also callable via workflow_call;
 # composites are always referenced at @main so callers resolve the action from
@@ -23,7 +24,7 @@ name: Packaging Hygiene Scan
         type: string
         default: ""
       runs-per-repo:
-        description: Completed CI runs to inspect per repository
+        description: Kept for callers. Verdict is the newest default-branch run.
         required: false
         type: string
         default: "3"
@@ -38,7 +39,7 @@ name: Packaging Hygiene Scan
         required: false
         default: ""
       runs-per-repo:
-        description: Completed CI runs to inspect per repository
+        description: Kept for callers. Verdict is the newest default-branch run.
         required: false
         default: "3"
   schedule:
