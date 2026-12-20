@@ -169,7 +169,7 @@ jobs:
         run: tox --py current
 
       - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v5.5.2
+        uses: codecov/codecov-action@v7.1.1
         if: ${{ always() && hashFiles('tox.ini') }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -282,7 +282,7 @@ jobs:
     steps:
     - uses: actions/checkout@v6
     - name: Dependency review (new high/critical CVEs introduced by this PR)
-      uses: actions/dependency-review-action@v4
+      uses: actions/dependency-review-action@v5.0.1
       with:
         fail-on-severity: high
         comment-summary-in-pr: on-failure

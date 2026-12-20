@@ -1,8 +1,10 @@
-"""Scan recent CI job logs for recurring packaging / deprecation warnings.
+"""Scan the newest default-branch CI run for packaging / deprecation warnings.
 
-Opens or updates one tracking issue per (repository, warning-fingerprint) so
-the same finding is not duplicated. Intended to run with an org-scoped
-dlrsp-actions App token (issues:write, actions:read).
+Opens or updates one tracking issue per (repository, warning-fingerprint).
+Closes an open issue when that class is absent from the newest default-branch
+CI/CD run, so a fix on main retires the tracker instead of leaving it open.
+Intended to run with an org-scoped dlrsp-actions App token
+(issues:write, actions:read).
 
 Environment:
     GH_TOKEN          installation token
@@ -295,17 +297,30 @@ def _job_log_text(repo: str, job_id: int, token: str) -> str:
     return raw.decode(errors="replace")
 
 
-def _recent_runs(repo: str, token: str, workflow_name: str, limit: int) -> list[dict]:
-    path = (
-        f"/repos/{repo}/actions/runs" f"?status=completed&per_page={max(limit * 3, 10)}"
-    )
+def _default_branch(repo: str, token: str) -> str:
+    info = _request("GET", f"{API}/repos/{repo}", token)
+    return str(info.get("default_branch") or "main")
+
+
+def _recent_runs(
+    repo: str,
+    token: str,
+    workflow_name: str,
+    limit: int,
+    branch: str = "",
+) -> list[dict]:
+    """Newest completed runs on one branch, excluding pull_request events."""
+    query = f"status=completed&per_page={max(limit * 4, 20)}"
+    if branch:
+        query += "&branch=" + urllib.parse.quote(branch)
+    path = f"/repos/{repo}/actions/runs?{query}"
     runs = _paginated(path, token, max_pages=1)
     selected = []
     for run in runs:
         name = run.get("name") or ""
         if workflow_name and workflow_name.lower() not in name.lower():
             continue
-        if run.get("event") in ("pull_request",) and len(selected) >= limit:
+        if run.get("event") == "pull_request":
             continue
         selected.append(run)
         if len(selected) >= limit:
@@ -419,11 +434,54 @@ def _create_or_update_issue(
     return url
 
 
+def _close_resolved(
+    repo: str,
+    token: str,
+    existing: dict[str, dict],
+    live_fps: set[str],
+    dry_run: bool,
+) -> list[str]:
+    """Close hygiene issues whose class is absent from the current CI run."""
+    closed: list[str] = []
+    for fp, issue in sorted(existing.items(), key=lambda kv: kv[1].get("number") or 0):
+        if fp in live_fps:
+            continue
+        number = issue["number"]
+        url = issue.get("html_url") or f"{repo}#{number}"
+        if dry_run:
+            print(
+                f"[dry-run] close {url} (fp {fp} absent from newest default-branch CI)"
+            )
+            closed.append(url)
+            continue
+        _request(
+            "POST",
+            f"{API}/repos/{repo}/issues/{number}/comments",
+            token,
+            {
+                "body": (
+                    "Closing: this warning class is absent from the newest "
+                    "default-branch CI/CD logs. The scanner will reopen a "
+                    "tracking issue if the class returns."
+                )
+            },
+        )
+        _request(
+            "PATCH",
+            f"{API}/repos/{repo}/issues/{number}",
+            token,
+            {"state": "closed", "state_reason": "completed"},
+        )
+        print(f"closed {url}")
+        closed.append(url)
+    return closed
+
+
 def scan_repo(
     org: str, name: str, token: str, runs_per: int, workflow_name: str, dry_run: bool
 ) -> list[str]:
     repo = f"{org}/{name}"
-    print(f"== {repo} ==")
+    print(f"== {repo} (runs_per={runs_per}; verdict=newest default-branch run) ==")
     _ensure_label(
         repo,
         token,
@@ -441,38 +499,50 @@ def scan_repo(
         dry_run,
     )
 
+    # Resolution follows the newest default-branch run only. Older runs and
+    # pull-request logs must not keep a fixed warning class open, and must
+    # not reopen it after the default branch is clean.
+    branch = _default_branch(repo, token)
+    runs = _recent_runs(repo, token, workflow_name, 1, branch=branch)
+    if not runs:
+        print(f"  no completed CI/CD run on {branch}; leaving issues unchanged")
+        return []
+
+    newest = runs[0]
+    run_url = newest.get("html_url") or ""
+    print(f"  verdict run: {run_url or newest.get('id')}")
     hits: dict[str, WarningHit] = {}
     evidence: dict[str, list[str]] = {}
-    runs = _recent_runs(repo, token, workflow_name, runs_per)
-    if not runs:
-        print("  no matching completed CI runs")
-        return []
+    scanned = False
+    jobs_per_run = int(os.environ.get("JOBS_PER_RUN", "40"))
+    jobs = [
+        j
+        for j in _run_jobs(repo, newest["id"], token)
+        if j.get("conclusion") in ("success", "failure")
+    ]
+    jobs.sort(key=lambda j: (-(j.get("run_attempt") or 1), j.get("name") or ""))
+    for job in jobs[:jobs_per_run]:
+        text = _job_log_text(repo, job["id"], token)
+        if not text:
+            continue
+        scanned = True
+        for fp, hit in _scan_log_text(text).items():
+            hits[fp] = hit
+            evidence.setdefault(fp, [])
+            if run_url and run_url not in evidence[fp]:
+                evidence[fp].append(run_url)
 
-    jobs_per_run = int(os.environ.get("JOBS_PER_RUN", "8"))
-    for run in runs:
-        run_url = run.get("html_url") or ""
-        jobs = [
-            j
-            for j in _run_jobs(repo, run["id"], token)
-            if j.get("conclusion") in ("success", "failure")
-        ]
-        # Prefer longer / test jobs; packaging warnings usually appear there.
-        jobs.sort(key=lambda j: (-(j.get("run_attempt") or 1), j.get("name") or ""))
-        for job in jobs[:jobs_per_run]:
-            text = _job_log_text(repo, job["id"], token)
-            if not text:
-                continue
-            for fp, hit in _scan_log_text(text).items():
-                hits[fp] = hit
-                evidence.setdefault(fp, [])
-                if run_url and run_url not in evidence[fp]:
-                    evidence[fp].append(run_url)
+    if not scanned:
+        print(
+            "  newest default-branch run has no readable logs; "
+            "leaving issues unchanged"
+        )
+        return []
 
     if not hits:
-        print("  no matched warning classes")
-        return []
+        print("  no matched warning classes on the newest default-branch run")
 
-    existing = {} if dry_run else _list_hygiene_issues(repo, token)
+    existing = _list_hygiene_issues(repo, token)
     urls: list[str] = []
     for fp, hit in sorted(hits.items(), key=lambda kv: kv[1].cls):
         url = _create_or_update_issue(
@@ -480,6 +550,10 @@ def scan_repo(
         )
         if url:
             urls.append(url)
+    if newest.get("conclusion") == "success":
+        urls.extend(_close_resolved(repo, token, existing, set(hits), dry_run))
+    else:
+        print("  newest default-branch run did not succeed; not closing issues")
     return urls
 
 
