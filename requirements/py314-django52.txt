@@ -108,9 +108,9 @@ build==1.6.1 \
     --hash=sha256:51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53 \
     --hash=sha256:ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7
     # via poetry
-bump-my-version==1.8.8 \
-    --hash=sha256:0d6effd35c0ca3221ddc594957dba5d21f3db378a204ea85c095d7746328ec42 \
-    --hash=sha256:de201b3a0e65c0c9d9b147f27169b9241d011976e52af1a5a042099911a8a9e3
+bump-my-version==1.8.9 \
+    --hash=sha256:8e8411bab09eb344bf70dbab54b67f46a972bc8852fb4ae70f8b9a4116febee8 \
+    --hash=sha256:9459b0cb442bd2e372676dae3794e6609175aa4eee0ce78ad2a0d86170df2b2f
     # via -r requirements/requirements.in
 cachecontrol[filecache]==0.14.4 \
     --hash=sha256:b7ac014ff72ee199b5f8af1de29d60239954f223e948196fa3d84adaffc71d2b \
