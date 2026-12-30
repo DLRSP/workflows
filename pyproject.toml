@@ -1,5 +1,5 @@
 [tool.bumpversion]
-current_version = "1.20.136"
+current_version = "1.20.137"
 allow_dirty = true
 
 [[tool.bumpversion.files]]
