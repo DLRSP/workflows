@@ -108,9 +108,9 @@ build==1.6.1 \
     --hash=sha256:51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53 \
     --hash=sha256:ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7
     # via poetry
-bump-my-version==1.9.1 \
-    --hash=sha256:4e3f7bf6a5f740ea60a94307dd784f5197e4cc30c125ce5d92616d6dab1f0cc3 \
-    --hash=sha256:d48f20578d1a574656776fb93c3a1021636443dcb9327d052385b9e1842811d3
+bump-my-version==1.9.2 \
+    --hash=sha256:210cc0fd51948ceb7cadcd5400f7062b012e8f029d21b3f00cb01f36368912ac \
+    --hash=sha256:9ac01220a39927b1a3bb9aad51fa4b7aff662ae19e0c3ec672e7c413ff53b87d
     # via -r requirements/requirements.in
 cachecontrol[filecache]==0.14.4 \
     --hash=sha256:b7ac014ff72ee199b5f8af1de29d60239954f223e948196fa3d84adaffc71d2b \
@@ -1095,9 +1095,9 @@ pydantic-core==2.50.5 \
     --hash=sha256:fa66340c6d3e08a276803812e7665312dfc75dd24eedfa8e09f18a0f8e3e0e8f \
     --hash=sha256:feb8c87dbc4684777ddafbf37c922d9e2748272ba61e362ebf85db73ebda6234
     # via pydantic
-pydantic-settings==2.16.4 \
-    --hash=sha256:4847e7bee4579e8cc3c74beb22e462807270811e6aaadb4d07271a481e9daa75 \
-    --hash=sha256:673acf91cd87e608bdebb9fe45796ba643714357299f9484642d5601b145b508
+pydantic-settings==2.17.0 \
+    --hash=sha256:442b2ec7795f85901d70c3fcea47a9a0abb3627995723af9372010cbc2fa4499 \
+    --hash=sha256:dacbf915aaeb94155d9956269ccb9fce3b755905a67101f90aa4f56904d167c9
     # via bump-my-version
 pygments==2.21.1 \
     --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6 \
@@ -1354,9 +1354,9 @@ virtualenv==21.19.0 \
     --hash=sha256:123b198e16bd4700b02c01513d1c3c4e97fb0efb19cdb76c434bb1a3585e9d05 \
     --hash=sha256:184ab6a8b4653ad148ab9bedab2c8b5c79c83736b3a7ece1d5c629780cccbb5b
     # via poetry
-wcmatch==13.0.2 \
-    --hash=sha256:d11f6f1990fdd1e789228af4149ad7967ba9cd8a1c94a2aba9fa7d68afdb12c2 \
-    --hash=sha256:e1ec0c2dd63ac766fdc8cedcc20786cb76593bdb7f6051665e756a07ef6d5cf9
+wcmatch==13.0.3 \
+    --hash=sha256:3c74d213cd115c500616702255a44c08aeec1587f41da4500dc7e299481d283c \
+    --hash=sha256:64a0bbaaf850eb6ee1da5f9b5b329b93a361a8f024b85659a16444d8a6c58a73
     # via bump-my-version
 wcwidth==0.9.7 \
     --hash=sha256:09f11ec454a353c2d7b59fdf5724b74c687f8a284a5b040ea98de62da46cf64e \
